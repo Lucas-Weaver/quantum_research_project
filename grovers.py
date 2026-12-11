@@ -8,12 +8,9 @@ from qiskit.primitives import StatevectorSampler
 
 
 def build_oracle(num_qubits, marked_states):
-    """Return an oracle that phase-flips every marked computational basis state."""
     num_states = 1 << num_qubits
     diagonal = [1.0] * num_states
     for state in marked_states:
-        if not 0 <= state < num_states:
-            raise ValueError(f"marked state {state} does not fit in {num_qubits} qubits")
         diagonal[state] = -1.0
 
     oracle = QuantumCircuit(num_qubits, name="oracle")
@@ -75,18 +72,4 @@ def run(num_qubits, marked_states, shots=1024, iterations=None):
     return counts, iterations
 
 
-if __name__ == "__main__":
-    num_qubits = 4
-    marked = [0b0011, 0b1010, 0b1101]
 
-    circuit, iterations = grovers_algorithm(num_qubits, marked)
-    print(f"Search space: {2 ** num_qubits} states")
-    print(f"Marked states: {[format(s, f'0{num_qubits}b') for s in marked]}")
-    print(f"Iterations: {iterations}")
-    print(circuit.draw(output="text"))
-
-    counts, _ = run(num_qubits, marked, shots=4096)
-    total = sum(counts.values())
-    print("\nTop measurement outcomes:")
-    for bitstring, count in sorted(counts.items(), key=lambda kv: kv[1], reverse=True)[:5]:
-        print(f"  {bitstring}: {count / total:.1%}")
